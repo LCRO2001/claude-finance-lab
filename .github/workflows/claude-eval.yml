@@ -1,0 +1,74 @@
+name: claude-eval
+
+# Manual run of Claude on a weekly KPI pack case set (v1 or v2).
+# Needs the repository secret ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions).
+
+on:
+  workflow_dispatch:
+    inputs:
+      case_set:
+        description: "Case set"
+        required: true
+        default: "v2"
+        type: choice
+        options: ["v1", "v2"]
+      model:
+        description: "Model id"
+        required: true
+        default: "claude-opus-5-5"
+      run_name:
+        description: "Run name (letters, digits, dashes)"
+        required: true
+        default: "opus-run1"
+      limit:
+        description: "Number of cases (empty = all 60)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MODEL: ${{ inputs.model }}
+      RUN_NAME: ${{ inputs.run_name }}
+      LIMIT: ${{ inputs.limit }}
+      CASE_SET: ${{ inputs.case_set }}
+      SET_DIR: ${{ inputs.case_set == 'v2' && 'evals/weekly-kpi-pack-v2' || 'evals/weekly-kpi-pack' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[claude]"
+      - name: Check inputs
+        run: |
+          [[ "$RUN_NAME" =~ ^[A-Za-z0-9-]+$ ]] || { echo "Invalid run name"; exit 1; }
+          [[ -z "$LIMIT" || "$LIMIT" =~ ^[0-9]+$ ]] || { echo "Invalid limit"; exit 1; }
+      - name: Build the case set
+        run: python -m finlab.weekly_kpi.cli build --set "$CASE_SET" --out "$SET_DIR/synthetic"
+      - name: Run Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          args=()
+          if [ -n "$LIMIT" ]; then args+=(--limit "$LIMIT"); fi
+          python -m finlab.weekly_kpi.cli claude --model "$MODEL" --cases "$SET_DIR/synthetic" \
+            --out "$SET_DIR/runs/$RUN_NAME" "${args[@]}"
+      - name: Score
+        run: |
+          args=()
+          if [ -n "$LIMIT" ]; then args+=(--present-only); fi
+          python -m finlab.weekly_kpi.cli evaluate --cases "$SET_DIR/synthetic" \
+            --outputs "$SET_DIR/runs/$RUN_NAME" \
+            --label "$MODEL, $CASE_SET ($RUN_NAME)" "${args[@]}" | tee report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.run_name }}
+          path: |
+            ${{ env.SET_DIR }}/runs/${{ inputs.run_name }}
+            report.md

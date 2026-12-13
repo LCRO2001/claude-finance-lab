@@ -1,0 +1,46 @@
+name: weekly-pipeline
+
+# Runs the weekly KPI pack pipeline on every synthetic v2 export and checks each pack against
+# its expected answer. No model call, no secret needed.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - name: Build the v2 exports
+        run: python -m finlab.weekly_kpi.cli build --set v2 --out evals/weekly-kpi-pack-v2/synthetic
+      - name: Run the pipeline on every export
+        run: |
+          set -euo pipefail
+          cases=evals/weekly-kpi-pack-v2/synthetic
+          failed=0
+          for dir in "$cases"/case_*; do
+            name=$(basename "$dir")
+            week_end=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['week_end'])" "$dir/meta.json")
+            python pipelines/weekly-kpi-pack/run.py --config pipelines/weekly-kpi-pack/config.yaml \
+              --input "$dir/input.xlsx" --week-end "$week_end" \
+              --output-dir "out/$name" --launched-by scheduler > /dev/null || true
+            python - "$dir/expected.json" "out/$name/pack.json" <<'PY' || failed=$((failed + 1))
+          import json, sys
+          expected, actual = (json.load(open(path)) for path in sys.argv[1:])
+          sys.exit(0 if expected == actual else 1)
+          PY
+          done
+          total=$(ls -d "$cases"/case_* | wc -l)
+          echo "### Weekly pipeline: $((total - failed))/$total packs exact" >> "$GITHUB_STEP_SUMMARY"
+          cat out/case_005/summary.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$failed" -eq 0 ]

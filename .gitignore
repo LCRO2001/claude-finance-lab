@@ -1,0 +1,42 @@
+# Secrets: never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+*service-account*.json
+
+# Real data: never committed (only a synthetic/ folder is allowed)
+*.xlsx
+*.xlsm
+*.xls
+*.pdf
+*.eml
+*.csv
+!**/synthetic/**
+
+# Generated evaluation cases: rebuilt from the seed, frozen by MANIFEST.json
+evals/*/synthetic/case_*/
+
+# Local evaluation runs
+evals/*/runs/
+pipelines/*/out/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# System
+.DS_Store
+Thumbs.db
+~$*
+evals/weekly-kpi-pack-v2/synthetic/MANIFEST.json

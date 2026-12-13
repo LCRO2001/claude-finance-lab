@@ -1,0 +1,8 @@
+# Weekly KPI pack pipeline. Paths are relative to the repository root.
+# In the private workspace, `input` points to the real weekly export and `output_dir` to a
+# folder outside any shared drive. Here it points to a synthetic case.
+input: evals/weekly-kpi-pack-v2/synthetic/case_005/input.xlsx
+week_end: "2026-09-06"
+entity: Site A, Site B, Unit 1 to Unit 3
+skill_version: weekly-kpi-pack 1.0.0
+output_dir: pipelines/weekly-kpi-pack/out
