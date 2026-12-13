@@ -63,7 +63,7 @@ Full figures and intervals in each set's `reports/` folder.
 | 1. Foundation | Repository, governance, first evaluation set | Done |
 | 2. Measure | Baselines and model pilots on the weekly pack (v1, v2); commentary judge calibrated to kappa ≥ 0.8 | Pilots done; judge tooling ready, labels to collect; three API runs per configuration once API access is funded |
 | 3. Harden | Skill, pipeline, post-mortems, scheduled run (100% of amounts exact) | Done for the weekly pack; next deliverables listed in [`skills/`](skills/) |
-| 4. Publish | Anonymized method and templates, upstream contributions | Publication cleared by the employer; switch to public pending; upstream candidates in [`shared/`](shared/) |
+| 4. Publish | Anonymized method and templates, upstream contributions | Public since 2026-12-13, after employer clearance; upstream candidates in [`shared/`](shared/) |
 
 ## Licence
 

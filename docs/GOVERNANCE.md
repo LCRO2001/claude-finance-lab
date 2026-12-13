@@ -30,8 +30,8 @@ Real skills, reference values, evaluation cases and run logs stay in a private w
 ## Publication gate
 
 - [x] The author's employer has confirmed that publishing this anonymized framework, built in a work context, is permitted (intellectual-property and confidentiality clauses). Confirmed 2026-12-12.
-- [ ] Before each switch to public, and before each release: every file reviewed for names and real figures, and the author line of every commit checked (no personal email address, see [PM-2026-01](../postmortems/PM-2026-01-identity-in-commit-metadata.md)).
-- [ ] The repository owner's public profile carries no employer name.
+- [x] Before each switch to public, and before each release: every file reviewed for names and real figures, and the author line of every commit checked (no personal email address, see [PM-2026-01](../postmortems/PM-2026-01-identity-in-commit-metadata.md)). Done for the switch to public on 2026-12-13: single English-only commit, author line on the no-reply address. Repeat before each release.
+- [x] The repository owner's public profile carries no employer name. Checked 2026-12-13.
 
 ## Model runs and accounts
 
