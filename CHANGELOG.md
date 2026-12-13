@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-13)
+
+- Commentary judge screen against planted faults (`python -m finlab.judge screen`): Claude Opus 5.5 found 36/36 planted faults; kappa 1.00 on `grounded`, `flags_first` and `no_invented_cause`, 0.89 on `focus`. Report and raw answers in `evals/commentary-judge/`.
+- Repository made public with a single-commit, English-only history.
+
 ## 0.2.0 (2026-12-12)
 
 - Weekly KPI pack **v2** evaluation set: 60 cases built on messy exports (layout drift, text amounts and dates, parentheses negatives, out-of-window rows, duplicated references, missing budget lines, subtler injected instructions). Oracle 60/60, careless reader 22/60.

@@ -30,3 +30,19 @@ def test_answer_key_covers_every_item_and_criterion() -> None:
     key = answer_key(build_items())
     assert len(key) == 50 * len(CRITERIA)
     assert {r["key"] for r in key} == {"pass", "fail"}
+
+
+def test_screen_scores_a_perfect_judge_at_one() -> None:
+    import json
+
+    from finlab.judge import screen
+
+    items = build_items()
+    key = answer_key(items)
+    verdicts: dict[str, dict[str, str]] = {}
+    for record in key:
+        verdicts.setdefault(record["item"], {})[record["criterion"]] = record["key"]
+    answers = {"lot_1": "```json\n" + json.dumps(verdicts) + "\n```"}
+    results = screen(answers, key)
+    assert {r.criterion for r in results} == set(CRITERIA)
+    assert all(r.kappa == 1.0 and r.items == 50 for r in results)

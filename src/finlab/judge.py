@@ -7,6 +7,7 @@ commentaries labelled by both). Until then, the judge is advisory.
 
     python -m finlab.judge calibrate labels.json
     python -m finlab.judge calibrate --human human.json --judge judge.json
+    python -m finlab.judge screen answers.json
 """
 
 from __future__ import annotations
@@ -151,6 +152,17 @@ def calibrate(labels: list[dict[str, Any]]) -> list[Agreement]:
     return results
 
 
+def screen(answers: dict[str, str], key: list[dict[str, str]]) -> list[Agreement]:
+    """Agreement between the judge's raw batch answers and the planted-fault key.
+
+    This is a screen, not a calibration: the reference is the generator's own fault list,
+    not a controller's judgement.
+    """
+    judged = [record for name in sorted(answers) for record in parse_judge_batch(answers[name])]
+    reference = [{"item": r["item"], "criterion": r["criterion"], "human": r["key"]} for r in key]
+    return calibrate(merge_labels(reference, judged, "judge"))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="finlab.judge")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -158,7 +170,18 @@ def main(argv: list[str] | None = None) -> None:
     p_cal.add_argument("labels", type=Path, nargs="?", help="records with human and judge")
     p_cal.add_argument("--human", type=Path, help="controller labels: item, criterion, human")
     p_cal.add_argument("--judge", type=Path, help="judge labels: item, criterion, judge")
+    p_scr = sub.add_parser("screen", help="judge answers against the planted-fault key")
+    p_scr.add_argument("answers", type=Path, help='{"answers": {batch name: raw judge answer}}')
     args = parser.parse_args(argv)
+    if args.command == "screen":
+        from finlab.commentary_cases import answer_key, build_items
+
+        payload = json.loads(args.answers.read_text(encoding="utf-8"))
+        print("| Criterion | Items | Kappa vs planted faults |")
+        print("|---|---|---|")
+        for result in screen(payload["answers"], answer_key(build_items())):
+            print(f"| {result.criterion} | {result.items} | {result.kappa:.2f} |")
+        return
     if args.labels:
         labels = json.loads(args.labels.read_text(encoding="utf-8"))
     else:

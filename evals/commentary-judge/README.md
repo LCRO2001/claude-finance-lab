@@ -2,7 +2,7 @@
 
 Amounts are scored exactly. Commentary is not: whether a sentence invents a cause is a judgement. This folder holds the protocol for scoring commentary with an LLM judge, and the rule that keeps the judge honest: **it is used alone only on criteria where it agrees with a controller.**
 
-Status: tooling and calibration set ready ([`finlab/judge.py`](../../src/finlab/judge.py), [`finlab/commentary_cases.py`](../../src/finlab/commentary_cases.py), tested); controller labels being collected.
+Status: tooling and calibration set ready ([`finlab/judge.py`](../../src/finlab/judge.py), [`finlab/commentary_cases.py`](../../src/finlab/commentary_cases.py), tested). Screen against planted faults passed on 2026-12-13: every planted fault found, kappa 1.00 on three criteria and 0.89 on `focus` ([report](reports/2026-12-13-judge-vs-planted-faults.md)). Controller calibration not yet run.
 
 ## Criteria
 
@@ -18,6 +18,10 @@ The commentary being judged is written with [`pipelines/weekly-kpi-pack/commenta
 ## Calibration set
 
 `finlab.commentary_cases.build_items()` builds 50 commentaries, deterministically, from the summaries of the first 50 v2 cases. 28 of them carry planted faults, at most one per criterion: a figure rounded or recomputed (`grounded`, 7 items), a flag dropped or moved after the bullets (`flags_first`, 9), an invented cause (`no_invented_cause`, 9), too many bullets or a bullet that names no site or unit (`focus`, 11). `answer_key()` lists the planted faults; it is a third reference, used to check the labels themselves, and is never shown to the controller while labelling.
+
+## Screen
+
+Before any controller time is spent, the judge grades the 50 items and its verdicts are compared with the planted-fault key: `python -m finlab.judge screen answers.json`, where `answers.json` holds the raw judge answer of each batch. A judge that misses known faults is not worth calibrating.
 
 ## Calibration
 

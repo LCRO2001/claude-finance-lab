@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "claude-finance-lab"
-version = "0.2.0"
+version = "0.2.1"
 description = "Framework for industrializing Claude in corporate finance controlling"
 requires-python = ">=3.11"
 license = { text = "MIT" }

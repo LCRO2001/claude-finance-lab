@@ -51,6 +51,7 @@ python pipelines/weekly-kpi-pack/run.py --config pipelines/weekly-kpi-pack/confi
 | [Weekly KPI pack v1](evals/weekly-kpi-pack/) | 60 synthetic, clean workbooks | Oracle 60/60, naive reader 0/60. Manual chat pilot, Claude Opus 5.5: 10/10 on every dimension (95% CI 72% to 100%). At its ceiling: kept as a regression test. |
 | [Weekly KPI pack v2](evals/weekly-kpi-pack-v2/) | 60 synthetic, messy exports | Oracle 60/60, careless reader 22/60. Manual chat pilot, Claude Opus 5.5: 9/10 (60% to 98%). Every trap in the file handled; the one failure is a sign error in a derived variance, which the pipeline's controls block. |
 | [Pipeline](pipelines/weekly-kpi-pack/) | 60 v2 exports | 60/60 packs exact, 0 manual fixes, no amount computed by a model. |
+| [Commentary judge](evals/commentary-judge/) | 50 synthetic commentaries | Screen against planted faults, Claude Opus 5.5 as judge: 36/36 faults found, kappa 1.00 on three criteria, 0.89 on `focus` (two false alarms from rubric overlap). Controller calibration still to run. |
 
 Full figures and intervals in each set's `reports/` folder.
 
@@ -61,7 +62,7 @@ Full figures and intervals in each set's `reports/` folder.
 | Phase | Content | Status |
 |---|---|---|
 | 1. Foundation | Repository, governance, first evaluation set | Done |
-| 2. Measure | Baselines and model pilots on the weekly pack (v1, v2); commentary judge calibrated to kappa ≥ 0.8 | Pilots done; judge tooling ready, labels to collect; three API runs per configuration once API access is funded |
+| 2. Measure | Baselines and model pilots on the weekly pack (v1, v2); commentary judge calibrated to kappa ≥ 0.8 | Pilots done; judge screen passed, controller calibration to run; three API runs per configuration once API access is funded |
 | 3. Harden | Skill, pipeline, post-mortems, scheduled run (100% of amounts exact) | Done for the weekly pack; next deliverables listed in [`skills/`](skills/) |
 | 4. Publish | Anonymized method and templates, upstream contributions | Public since 2026-12-13, after employer clearance; upstream candidates in [`shared/`](shared/) |
 
